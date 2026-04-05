@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Case Opening</title>
+
+<style>
+body {
+  background: #0f0f0f;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+
+.container {
+  margin-top: 100px;
+}
+
+.wheel {
+  width: 600px;
+  height: 120px;
+  margin: auto;
+  overflow: hidden;
+  border: 3px solid purple;
+  position: relative;
+}
+
+.items {
+  display: flex;
+  position: absolute;
+  left: 0;
+}
+
+.item {
+  width: 120px;
+  height: 120px;
+  margin: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  border-radius: 10px;
+}
+
+.common { background: gray; }
+.rare { background: blue; }
+.epic { background: purple; }
+.legendary { background: gold; color: black; }
+
+.pointer {
+  width: 5px;
+  height: 120px;
+  background: red;
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+button {
+  margin-top: 30px;
+  padding: 10px 30px;
+  font-size: 18px;
+  background: purple;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>KASA AÇ 🎁</h1>
+
+  <div class="wheel">
+    <div class="pointer"></div>
+    <div class="items" id="items"></div>
+  </div>
+
+  <button onclick="spin()">ÇEVİR</button>
+  <h2 id="result"></h2>
+</div>
+
+<script>
+const skins = [
+  {name:"COMMON", class:"common"},
+  {name:"RARE", class:"rare"},
+  {name:"EPIC", class:"epic"},
+  {name:"LEGENDARY", class:"legendary"}
+];
+
+const itemsDiv = document.getElementById("items");
+
+// Çarkı doldur
+for(let i=0; i<50; i++){
+  let skin = skins[Math.floor(Math.random()*skins.length)];
+  let div = document.createElement("div");
+  div.className = "item " + skin.class;
+  div.innerText = skin.name;
+  itemsDiv.appendChild(div);
+}
+
+function spin(){
+  let randomIndex = Math.floor(Math.random() * 50);
+  let offset = (randomIndex * 130);
+
+  itemsDiv.style.transition = "5s cubic-bezier(0.1, 0.7, 0.1, 1)";
+  itemsDiv.style.transform = "translateX(-" + offset + "px)";
+
+  setTimeout(() => {
+    let resultItem = itemsDiv.children[randomIndex];
+    document.getElementById("result").innerText =
+      "Kazandın: " + resultItem.innerText;
+  }, 5000);
+}
+</script>
+
+</body>
+</html>

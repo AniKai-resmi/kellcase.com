@@ -2,27 +2,28 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>Case Opening</title>
+<title>Case Opening Pro</title>
 
 <style>
 body {
-  background: #0f0f0f;
+  background: #0b0b0f;
   color: white;
   text-align: center;
   font-family: Arial;
 }
 
 .container {
-  margin-top: 100px;
+  margin-top: 80px;
 }
 
 .wheel {
-  width: 600px;
-  height: 120px;
+  width: 650px;
+  height: 140px;
   margin: auto;
   overflow: hidden;
-  border: 3px solid purple;
+  border: 3px solid #6c2bd9;
   position: relative;
+  border-radius: 10px;
 }
 
 .items {
@@ -34,36 +35,44 @@ body {
 .item {
   width: 120px;
   height: 120px;
-  margin: 0 5px;
+  margin: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: bold;
-  border-radius: 10px;
+  border-radius: 12px;
+  font-size: 14px;
 }
 
-.common { background: gray; }
-.rare { background: blue; }
-.epic { background: purple; }
+.common { background: #555; }
+.rare { background: #1e90ff; }
+.epic { background: #a020f0; }
 .legendary { background: gold; color: black; }
 
 .pointer {
-  width: 5px;
-  height: 120px;
+  width: 4px;
+  height: 100%;
   background: red;
   position: absolute;
   left: 50%;
-  top: 0;
+  transform: translateX(-50%);
 }
+
 button {
   margin-top: 30px;
-  padding: 10px 30px;
+  padding: 12px 40px;
   font-size: 18px;
-  background: purple;
+  background: #6c2bd9;
   color: white;
   border: none;
+  border-radius: 8px;
   cursor: pointer;
 }
+
+button:disabled {
+  background: gray;
+}
+
 </style>
 </head>
 
@@ -77,40 +86,81 @@ button {
     <div class="items" id="items"></div>
   </div>
 
-  <button onclick="spin()">ÇEVİR</button>
+  <button id="spinBtn" onclick="spin()">ÇEVİR</button>
   <h2 id="result"></h2>
 </div>
 
 <script>
 const skins = [
-  {name:"COMMON", class:"common"},
-  {name:"RARE", class:"rare"},
-  {name:"EPIC", class:"epic"},
-  {name:"LEGENDARY", class:"legendary"}
+  {name:"COMMON", class:"common", chance:60},
+  {name:"RARE", class:"rare", chance:25},
+  {name:"EPIC", class:"epic", chance:10},
+  {name:"LEGENDARY", class:"legendary", chance:5}
 ];
 
 const itemsDiv = document.getElementById("items");
+const resultText = document.getElementById("result");
+const btn = document.getElementById("spinBtn");
 
-// Çarkı doldur
-for(let i=0; i<50; i++){
-  let skin = skins[Math.floor(Math.random()*skins.length)];
-  let div = document.createElement("div");
-  div.className = "item " + skin.class;
-  div.innerText = skin.name;
-  itemsDiv.appendChild(div);
+let isSpinning = false;
+
+// Weighted random
+function getRandomSkin(){
+  let rand = Math.random() * 100;
+  let sum = 0;
+
+  for(let s of skins){
+    sum += s.chance;
+    if(rand <= sum){
+      return s;
+    }
+  }
 }
 
-function spin(){
-  let randomIndex = Math.floor(Math.random() * 50);
-  let offset = (randomIndex * 130);
+// Çarkı oluştur
+function generateItems(){
+  itemsDiv.innerHTML = "";
 
-  itemsDiv.style.transition = "5s cubic-bezier(0.1, 0.7, 0.1, 1)";
-  itemsDiv.style.transform = "translateX(-" + offset + "px)";
+  for(let i=0; i<100; i++){
+    let skin = getRandomSkin();
+
+    let div = document.createElement("div");
+    div.className = "item " + skin.class;
+    div.innerText = skin.name;
+
+    itemsDiv.appendChild(div);
+  }
+}
+
+generateItems();
+
+function spin(){
+  if(isSpinning) return;
+  isSpinning = true;
+  btn.disabled = true;
+  resultText.innerText = "";
+
+  generateItems(); // her spin fresh olsun
+
+  let totalItems = itemsDiv.children.length;
+
+  // Ortaya denk gelecek index
+  let winIndex = Math.floor(Math.random() * 20) + 70;
+
+  let itemWidth = 140; // margin dahil
+  let wheelWidth = 650;
+
+  let offset = (winIndex * itemWidth) - (wheelWidth / 2) + (itemWidth / 2);
+
+  itemsDiv.style.transition = "transform 5s cubic-bezier(0.1, 0.7, 0.1, 1)";
+  itemsDiv.style.transform = `translateX(-${offset}px)`;
 
   setTimeout(() => {
-    let resultItem = itemsDiv.children[randomIndex];
-    document.getElementById("result").innerText =
-      "Kazandın: " + resultItem.innerText;
+    let winItem = itemsDiv.children[winIndex];
+    resultText.innerText = "Kazandın: " + winItem.innerText;
+
+    isSpinning = false;
+    btn.disabled = false;
   }, 5000);
 }
 </script>
